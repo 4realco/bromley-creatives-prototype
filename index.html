@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Creative Bromley Opportunities prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400&family=Outfit:wght@700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: the Opportunity Bromley site chrome left exactly as it is, one new member bar under it,
+   then the directory's own pattern (filters left, entries right) reused for opportunities. */
+@font-face {
+  /* The site's own heading face, loaded live from its font library. Outfit stands in if it cannot load. */
+  font-family: "Neulis Alt OB";
+  src: url("https://file.squarespace-cdn.com/content/v2/namespaces/fonts/libraries/69161197f99bcc4a3b81dd10/assets/da0c8136-1835-4f0d-9ab2-05653008fce3/font.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --navy: #1E2C3E;
+  --gold: #E1A12B;
+  --mint: #96C5B4;
+  --mist: #D4D7DA;
+  --paper: #FFFFFF;
+  --tint: #F2F3F4;
+  --line: rgba(30, 44, 62, .24);
+  --font-display: "Neulis Alt OB", "Outfit", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Helvetica Neue", Arial, sans-serif;
+  --font-ui: "Nunito Sans", "Helvetica Neue", Arial, sans-serif;
+  --gutter: max(16px, 2vw);
+  --indent: max(16px, 6vw);
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--navy); font: 16px/1.4 var(--font-body); -webkit-text-size-adjust: 100%; }
+img { max-width: 100%; }
+a { color: inherit; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; letter-spacing: .01em; text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; border-radius: 2px; }
+.on-navy :focus-visible { outline-color: var(--mint); }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- prototype marker (deliberately off-brand) ---------- */
+.proto { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: center; text-align: center;
+  padding: 8px var(--gutter); color: #111; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: repeating-linear-gradient(135deg, #f1f2f4 0 12px, #e5e7ea 12px 24px); }
+.proto b { background: #111; color: #fff; padding: 1px 8px; letter-spacing: .1em; }
+.proto button { font: inherit; color: #111; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.proto-tag { position: fixed; left: 0; bottom: 0; z-index: 60; background: #111; color: #fff; text-decoration: none;
+  font: 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; padding: 8px 10px; }
+
+/* ---------- site chrome, as on opportunitybromley.com ---------- */
+.announce { position: relative; background: var(--navy); color: #fff; text-align: center; font-weight: 700; padding: 12.8px 48px; }
+.announce a { text-decoration: none; }
+.announce button { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; background: none; border: 0; color: #fff; font-size: 18px; cursor: pointer; }
+.site-header { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, .95); box-shadow: 0 12px 12px rgba(30, 44, 62, .1); }
+.site-header__in { display: flex; align-items: center; gap: 12px 28px; padding: 20px var(--gutter); }
+.logo { flex: none; display: block; text-decoration: none; }
+.logo img { display: block; width: clamp(170px, 23.3vw, 336px); height: auto; }
+.logo__text { display: grid; font-family: var(--font-display); line-height: 1; text-transform: uppercase; }
+.logo__text span { font-size: clamp(13px, 1.5vw, 21px); letter-spacing: .12em; font-weight: 400; }
+.logo__text strong { font-size: clamp(24px, 2.9vw, 42px); letter-spacing: .04em; }
+.nav { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 16px; max-width: 700px; font-size: 17.7px; line-height: 44px; }
+.nav > a, .nav__folder > button { color: var(--navy); text-decoration: none; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.nav svg { width: 12px; height: 12px; flex: none; }
+.nav__folder { position: relative; }
+.nav__folder > button > span { border-bottom: 1px solid var(--navy); line-height: 1.5; }
+.nav__menu { position: absolute; right: 0; top: 100%; z-index: 55; min-width: 280px; padding: 14px 20px; background: #fff; box-shadow: 0 12px 24px rgba(30, 44, 62, .18); line-height: 1.4; display: none; }
+.nav__folder.is-open .nav__menu { display: grid; gap: 12px; }
+.nav__menu a { text-decoration: none; font-size: 16px; }
+.nav__menu a:hover { text-decoration: underline; }
+.nav__menu .is-new { font-weight: 700; display: flex; gap: 8px; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--line); }
+.tag { font: 700 11px/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; background: var(--gold); color: var(--navy); padding: 4px 6px; white-space: nowrap; }
+.menu-btn { display: none; margin-left: auto; background: none; border: 0; padding: 8px; color: var(--navy); cursor: pointer; }
+.menu-btn svg { width: 30px; height: 30px; display: block; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--gold); color: #fff; border: 0; border-radius: 10px;
+  font-family: var(--font-display); font-weight: 700; font-size: 15px; line-height: 1.2; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; text-align: center;
+  padding: 14px 20px; cursor: pointer; }
+.btn:hover { opacity: .86; }
+.btn--header { flex: none; font-family: var(--font-ui); font-weight: 400; font-size: 16px; letter-spacing: normal; padding: 16px 20.8px; }
+.btn--sm { font-size: 12px; padding: 11px 15px; }
+.btn--mint { background: var(--mint); color: #000; }
+.btn--line { background: transparent; color: var(--navy); box-shadow: inset 0 0 0 2px var(--navy); }
+.link { background: none; border: 0; padding: 0; font: inherit; color: #000; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link:hover { text-decoration-thickness: 2px; }
+
+/* ---------- member bar: the one new piece of chrome ---------- */
+.member-bar { background: var(--tint); border-bottom: 1px solid var(--line); }
+.member-bar__in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; padding: 10px var(--gutter); }
+.crumbs { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 14px; }
+.crumbs li + li::before { content: "/"; margin-right: 8px; opacity: .5; }
+.account { position: relative; display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.account__btn { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 5px 12px 5px 5px; color: var(--navy); cursor: pointer; font: 700 15px/1.2 var(--font-display); }
+.account__logo { width: 58px; height: 36px; border-radius: 6px; background: #fff; display: grid; place-items: center; overflow: hidden; flex: none; font: 700 14px/1 var(--font-display); }
+.account__logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.account__btn svg { width: 11px; height: 11px; }
+.account__menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; min-width: 250px; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 24px rgba(30, 44, 62, .16); display: grid; }
+.account__menu a, .account__menu button { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 6px; padding: 10px 12px; font: 16px/1.3 var(--font-body); color: var(--navy); text-decoration: none; cursor: pointer; }
+.account__menu a:hover, .account__menu button:hover { background: var(--tint); }
+.account__menu hr { width: 100%; border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
+
+/* ---------- page head ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px 6vw; align-items: end; padding: 48px var(--indent) 12px; }
+.hero--plain { grid-template-columns: minmax(0, 1fr); padding-bottom: 0; }
+.eyebrow { margin: 0 0 22px; font: 700 clamp(18px, 1.6vw, 22.9px)/1.28 var(--font-display); letter-spacing: .01em; }
+.eyebrow span { background: var(--gold); padding: 0 .14em; }
+.hero h1 { margin: 0 0 26px; font-size: clamp(38px, 3.67vw, 52.9px); line-height: 1.144; }
+.lead { margin: 0; max-width: 31em; font-size: clamp(18px, 1.59vw, 22.9px); line-height: 1.4; }
+.asides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.aside { display: flex; flex-direction: column; align-items: flex-start; }
+.aside h2 { margin: 0 0 14px; font-size: clamp(18px, 1.45vw, 20.9px); line-height: 1.28; }
+.aside p { margin: 0 0 18px; font-size: clamp(16px, 1.3vw, 19px); flex: 1; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 0 30px; margin-top: 30px; padding: 0 var(--gutter); border-bottom: 1px solid var(--line); scroll-margin-top: 170px; }
+.tab { display: inline-flex; align-items: center; gap: 8px; padding: 14px 0 12px; border-bottom: 3px solid transparent; font: 700 17px/1.1 var(--font-display); letter-spacing: .01em; text-decoration: none; }
+.tab[aria-current="page"] { border-bottom-color: var(--gold); }
+.count { min-width: 22px; padding: 4px 7px; border-radius: 999px; background: var(--navy); color: #fff; font: 700 12px/1 var(--font-body); text-align: center; font-variant-numeric: tabular-nums; }
+
+/* ---------- opportunities list ---------- */
+.work { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 44px; align-items: start; padding: 36px var(--gutter) 80px; }
+.filters { display: grid; gap: 2px; }
+.filter { display: flex; align-items: center; gap: 6px; padding: 0 10px; border-bottom: 1px solid var(--navy); font-size: 12px; text-transform: uppercase; }
+.filter label { white-space: nowrap; }
+.filter select, .filter input { flex: 1; min-width: 0; height: 44px; border: 0; background: transparent; color: var(--navy); font: 12px/1 var(--font-body); }
+.filter select { appearance: none; -webkit-appearance: none; padding-right: 18px; cursor: pointer;
+  background: no-repeat right center / 10px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231E2C3E' stroke-width='1.8'/%3E%3C/svg%3E"); }
+.filter input::placeholder { color: var(--navy); opacity: 1; text-transform: uppercase; }
+.filter svg { width: 12px; height: 12px; flex: none; }
+.list-note { margin: 22px 10px 0; font-size: 13px; line-height: 1.45; }
+.list-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; margin: 0 0 22px; }
+.list-head h2 { margin: 0; font-size: clamp(18px, 1.45vw, 20.9px); line-height: 1.28; }
+.list-head p { margin: 0; font-size: 14px; }
+.opp { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 10px 28px; padding: 28px 0; border-top: 1px solid var(--line); }
+.type { display: flex; align-items: flex-end; aspect-ratio: 3 / 2; padding: 14px; font: 700 17px/1.15 var(--font-display); letter-spacing: .01em; color: var(--navy); }
+.type--contract { background: var(--mist); }
+.type--business { background: var(--gold); }
+.type--person { background: var(--mint); }
+.type--inline { display: inline-flex; aspect-ratio: auto; padding: 5px 9px; font-size: 14px; }
+.opp__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; }
+.opp h3 { margin: 0; flex: 1 1 320px; font-size: 22.9px; line-height: 1.3; }
+.opp h3 a { text-decoration: none; }
+.opp h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.match { display: inline-flex; align-items: center; gap: 8px; padding-top: 8px; font: 700 12px/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.dots { display: inline-flex; gap: 3px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid currentColor; }
+.dots i.on { background: currentColor; }
+/* every item carries a leading dot in its left padding; the clip hides the dot of whichever item starts a line */
+.meta { display: flex; flex-wrap: wrap; gap: 2px 0; margin: 10px 0 12px -18px; padding: 0; list-style: none; font-size: 14px; clip-path: inset(0 0 0 18px); }
+.meta li { position: relative; padding-left: 18px; }
+.meta li::before { content: "\00B7"; position: absolute; left: 0; width: 18px; text-align: center; }
+.meta .due { font-weight: 700; }
+.opp p { margin: 0 0 14px; max-width: 66ch; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.chip { padding: 4px 11px; border: 1px solid var(--navy); border-radius: 999px; font-size: 13px; line-height: 1.3; }
+.pill { padding: 5px 10px; border-radius: 999px; background: var(--navy); color: #fff; font: 700 12px/1 var(--font-body); letter-spacing: .04em; }
+.opp__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 18px; }
+.reasons { margin-top: 14px; padding: 14px 16px; background: var(--tint); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; font-size: 14px; }
+.reasons strong { margin-right: 4px; }
+.reason { background: #fff; border: 1px solid var(--navy); border-radius: 999px; padding: 6px 12px; font: 14px/1.2 var(--font-body); color: var(--navy); cursor: pointer; }
+.reason:hover { background: var(--navy); color: #fff; }
+.empty { padding: 36px 0; border-top: 1px solid var(--line); }
+.empty h3 { margin: 0 0 8px; font-size: 20.9px; }
+.empty p { margin: 0 0 16px; max-width: 60ch; }
+.hidden-note { margin: 0; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; }
+/* a kind with no real lead yet: an open slot, off-brand on purpose like the ribbon */
+.opp--pending > div:last-child { align-self: start; padding: 16px 18px; color: #111; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: repeating-linear-gradient(135deg, #f1f2f4 0 12px, #e5e7ea 12px 24px); }
+.opp--pending b { background: #111; color: #fff; padding: 1px 8px; letter-spacing: .1em; }
+.opp--pending p { margin: 8px 0 0; max-width: 62ch; }
+
+/* ---------- detail ---------- */
+.detail { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px 56px; align-items: start; padding: 28px var(--indent) 80px; }
+.back { display: inline-block; margin-bottom: 22px; font-size: 16px; }
+.detail__kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 16px; }
+.detail__kicker .match { padding-top: 0; }
+.detail h1 { margin: 0; font-size: clamp(30px, 2.9vw, 42px); line-height: 1.17; }
+.detail h2 { margin: 40px 0 12px; font-size: clamp(18px, 1.45vw, 20.9px); line-height: 1.28; }
+.detail p { margin: 0 0 14px; max-width: 66ch; }
+.detail p.big { font-size: clamp(17px, 1.35vw, 19.5px); }
+.ticks { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; max-width: 66ch; }
+.ticks li { padding-left: 22px; position: relative; }
+.ticks li::before { content: ""; position: absolute; left: 0; top: .5em; width: 10px; height: 10px; background: var(--gold); }
+.why { margin: 0; display: grid; gap: 14px; max-width: 66ch; }
+.why dt { font-weight: 700; }
+.why dd { margin: 2px 0 0; }
+.draft { display: block; width: 100%; min-height: 300px; padding: 16px; border: 1px solid var(--navy); border-radius: 10px; background: #fff; color: var(--navy); font: 16px/1.5 var(--font-body); resize: vertical; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 14px; }
+.small { font-size: 14px; }
+.side { display: grid; gap: 22px; }
+.panel { padding: 24px; background: var(--navy); color: #fff; }
+.panel h2 { margin: 0 0 16px; font-size: 18px; }
+.facts { margin: 0 0 22px; display: grid; gap: 12px; font-size: 15px; }
+.facts dt { opacity: .75; font-size: 13px; }
+.facts dd { margin: 2px 0 0; font-weight: 700; }
+.panel .btn { width: 100%; }
+.panel .small { margin: 14px 0 0; opacity: .85; }
+.box { padding: 22px 24px; border: 1px solid var(--line); }
+.box h2 { margin: 0 0 6px; font-size: 18px; }
+.box p { margin: 0 0 14px; font-size: 14px; }
+.steps { display: grid; gap: 6px; }
+.step { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 10px; color: var(--navy); font: 16px/1.2 var(--font-body); text-align: left; cursor: pointer; }
+.step::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid currentColor; flex: none; }
+.step[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 700; }
+.step[aria-pressed="true"]::before { background: var(--gold); border-color: var(--gold); }
+.field { display: grid; gap: 6px; margin-top: 14px; font-size: 14px; }
+.field select, .field input[type="text"] { height: 44px; padding: 0 12px; border: 1px solid var(--navy); border-radius: 10px; background: #fff; color: var(--navy); font: 16px/1 var(--font-body); }
+.thumbs { display: flex; gap: 10px; }
+.thumbs .reason[aria-pressed="true"] { background: var(--navy); color: #fff; }
+
+/* ---------- in progress ---------- */
+.page { padding: 36px var(--indent) 80px; }
+.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.col { background: var(--tint); padding: 16px; min-height: 150px; }
+.col h2 { margin: 0 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 17px; }
+.mini { display: grid; gap: 10px; padding: 14px; margin-bottom: 10px; background: #fff; border: 1px solid var(--line); }
+.mini h3 { margin: 0; font-size: 16px; line-height: 1.3; }
+.mini h3 a { text-decoration: none; }
+.mini p { margin: 0; font-size: 13px; }
+.mini select { width: 100%; height: 38px; padding: 0 8px; border: 1px solid var(--navy); border-radius: 8px; background: #fff; color: var(--navy); font: 14px/1 var(--font-body); }
+.col__empty { margin: 0; font-size: 14px; opacity: .8; }
+
+/* ---------- matching profile ---------- */
+.profile { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 40px 64px; align-items: start; }
+.entry { border: 1px solid var(--line); }
+.entry__logo { display: grid; place-items: center; aspect-ratio: 3 / 2; padding: 22px; border-bottom: 1px solid var(--line); background: #fff; font: 700 28px/1 var(--font-display); }
+.entry__logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.entry__body { padding: 20px 22px 24px; }
+.entry__body h2 { margin: 0 0 12px; font-size: 20.9px; }
+.entry__body dl { margin: 0 0 18px; display: grid; gap: 10px; font-size: 15px; }
+.entry__body dt { font-size: 13px; opacity: .75; }
+.entry__body dd { margin: 2px 0 0; }
+.prefs fieldset { margin: 0 0 34px; padding: 0; border: 0; min-width: 0; }
+.prefs legend { padding: 0; margin-bottom: 6px; font: 700 clamp(18px, 1.45vw, 20.9px)/1.28 var(--font-display); letter-spacing: .01em; }
+.prefs .hint { margin: 0 0 14px; font-size: 14px; max-width: 60ch; }
+.toggles { display: flex; flex-wrap: wrap; gap: 10px; }
+.toggle { padding: 9px 15px; border: 1px solid var(--navy); border-radius: 999px; background: #fff; color: var(--navy); font: 15px/1.2 var(--font-body); cursor: pointer; }
+.toggle[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.toggle[aria-pressed="true"]::before { content: "\2713\00A0"; }
+.checks { display: grid; gap: 12px; max-width: 62ch; }
+.check { display: grid; grid-template-columns: 22px 1fr; gap: 4px 12px; align-items: start; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--navy); }
+.check b { display: block; }
+.check span { font-size: 14px; }
+
+/* ---------- how it works ---------- */
+.how { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; margin: 0 0 56px; padding: 0; list-style: none; counter-reset: how; }
+.how li { counter-increment: how; border-top: 3px solid var(--navy); padding-top: 14px; }
+.how li::before { content: counter(how); display: block; font: 700 40px/1 var(--font-display); margin-bottom: 10px; }
+.how h3 { margin: 0 0 8px; font-size: 20.9px; }
+.how p { margin: 0; }
+.how-note { margin: -30px 0 56px; max-width: 72ch; }
+.kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-bottom: 56px; }
+.kind .type { aspect-ratio: 3 / 1; margin-bottom: 12px; }
+.kind p { margin: 0; }
+.section-title { margin: 0 0 20px; font-size: clamp(22px, 2vw, 28px); }
+.truth { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); }
+.truth > div { padding: 24px 26px; }
+.truth > div + div { border-left: 1px solid var(--line); }
+.truth h3 { margin: 0 0 12px; font-size: 18px; }
+.truth ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; }
+
+/* ---------- footer, as on the site (contact form left out) ---------- */
+.site-footer { background: var(--navy); color: #fff; padding: 64px var(--gutter) 56px; }
+.site-footer .eyebrow { margin-bottom: 14px; }
+.site-footer .big { margin: 0 0 30px; max-width: 8.5em; font-size: clamp(40px, 4.7vw, 67.8px); line-height: 1.144; }
+.site-footer .lead { max-width: 21em; }
+.site-footer hr { height: 1px; margin: 56px 0 18px; border: 0; background: #fff; }
+.foot { display: grid; grid-template-columns: 1fr 2.6fr 1.6fr; gap: 24px; }
+.foot h3 { margin: 0 0 8px; font: 700 16px/1.4 var(--font-body); letter-spacing: 0; }
+.foot p { margin: 0 0 12px; }
+.foot a { color: var(--mint); }
+.foot ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.foot svg { width: 20px; height: 20px; display: block; margin-top: 14px; fill: #fff; }
+.foot .note { opacity: .8; font-size: 13px; }
+
+.toast { position: fixed; left: 50%; bottom: 28px; z-index: 70; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; max-width: min(560px, calc(100vw - 32px));
+  padding: 14px 18px; background: var(--navy); color: #fff; border-radius: 10px; box-shadow: 0 10px 30px rgba(30, 44, 62, .35); font-size: 15px; }
+.toast button { background: none; border: 0; padding: 0; color: var(--mint); font: 700 15px/1 var(--font-body); text-decoration: underline; cursor: pointer; white-space: nowrap; }
+
+@media (max-width: 1080px) {
+  .hero { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .detail { grid-template-columns: minmax(0, 1fr); }
+  .side { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; }
+  .profile { grid-template-columns: minmax(0, 1fr); }
+  .entry { max-width: 420px; }
+  .board, .how { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .site-header__in { flex-wrap: wrap; padding: 14px var(--gutter); }
+  .menu-btn { display: block; }
+  .nav { display: none; order: 3; flex-basis: 100%; max-width: none; justify-content: flex-start; flex-direction: column; gap: 0; line-height: 46px; margin: 0; }
+  .site-header.is-open .nav { display: flex; }
+  .nav__menu { position: static; box-shadow: none; padding: 0 0 12px 16px; min-width: 0; }
+  .btn--header { display: none; }
+  .site-header.is-open .btn--header { display: inline-flex; order: 4; margin-bottom: 8px; }
+  .work { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; }
+  .list-note { grid-column: 1 / -1; margin-left: 0; }
+  .kinds, .truth, .foot { grid-template-columns: minmax(0, 1fr); }
+  .truth > div + div { border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 620px) {
+  .asides, .board, .how { grid-template-columns: minmax(0, 1fr); }
+  .opp { grid-template-columns: minmax(0, 1fr); }
+  .opp > .type { aspect-ratio: auto; display: inline-flex; justify-self: start; padding: 5px 9px; font-size: 14px; }
+  .opp h3 { font-size: 20px; flex-basis: 100%; }
+  .match { padding-top: 0; }
+  .filters { grid-template-columns: minmax(0, 1fr); }
+  .account__status { display: none; }
+  .announce { padding: 10px 44px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<div class="proto" role="note">
+  <b>PROTOTYPE</b>
+  <span>Concept only, not a live Opportunity Bromley service. The listings are real; sign-in, matching and alerts are simulated.</span>
+  <button type="button" data-act="reset">Reset demo</button>
+</div>
+
+<div class="announce" id="announce">
+  <a href="https://www.opportunitybromley.com/prospectus-flipbook" target="_blank" rel="noopener">Click here for the digital prospectus for London&rsquo;s space to grow</a>
+  <button type="button" data-act="close-announce" aria-label="Close announcement">&times;</button>
+</div>
+
+<header class="site-header" id="site-header">
+  <div class="site-header__in">
+    <a class="logo" href="https://www.opportunitybromley.com/" target="_blank" rel="noopener">
+      <img src="https://images.squarespace-cdn.com/content/v1/69161197f99bcc4a3b81dd10/383146c7-bd7a-47ad-ab86-2baafc74d31a/Asset+1.png?format=750w" alt="Opportunity Bromley" width="1500" height="433" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+      <span class="logo__text" hidden><span>Opportunity</span><strong>Bromley</strong></span>
+    </a>
+    <button class="menu-btn" type="button" data-act="menu" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
+      <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 9h22M4 15h22M4 21h22" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+    </button>
+    <nav class="nav" id="site-nav" aria-label="Opportunity Bromley">
+      <a href="https://www.opportunitybromley.com/#bondholders" target="_blank" rel="noopener">Bondholders</a>
+      <a href="https://www.opportunitybromley.com/zones" target="_blank" rel="noopener">Growth Zones <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></a>
+      <a href="https://www.opportunitybromley.com/grow" target="_blank" rel="noopener">Business Resources <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></a>
+      <a href="https://www.opportunitybromley.com/start-up-in-bromley" target="_blank" rel="noopener">Start Up in Bromley</a>
+      <div class="nav__folder" id="dir-folder">
+        <button type="button" data-act="folder" aria-expanded="false" aria-controls="dir-menu"><span>Directories</span> <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0v12M0 6h12" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>
+        <div class="nav__menu" id="dir-menu">
+          <a href="https://www.opportunitybromley.com/commercial-properties" target="_blank" rel="noopener">Commercial Properties</a>
+          <a href="https://www.opportunitybromley.com/build-bromley-directory" target="_blank" rel="noopener">Build Bromley Directory</a>
+          <a href="https://www.opportunitybromley.com/creative-directory" target="_blank" rel="noopener">Creative Directory</a>
+          <a href="https://www.opportunitybromley.com/business-directory" target="_blank" rel="noopener">Support Directory</a>
+          <a class="is-new" href="#opportunities">Creative opportunities <span class="tag">Members</span></a>
+        </div>
+      </div>
+      <a href="https://www.opportunitybromley.com/news-and-networks" target="_blank" rel="noopener">News &amp; Networks</a>
+      <a href="https://www.opportunitybromley.com/bromley-works" target="_blank" rel="noopener">Bromley Works</a>
+      <a href="https://www.opportunitybromley.com/search" target="_blank" rel="noopener">Search</a>
+    </nav>
+    <a class="btn btn--header" href="mailto:enquiries@opportunitybromley.com?subject=General%20Website%20Enquiry">Get in touch</a>
+  </div>
+</header>
+
+<div class="member-bar">
+  <div class="member-bar__in">
+    <ol class="crumbs" aria-label="You are here">
+      <li>Directories</li>
+      <li><a href="https://www.opportunitybromley.com/creative-directory" target="_blank" rel="noopener">Creative Directory</a></li>
+      <li><a href="#opportunities">Member area</a></li>
+    </ol>
+    <div class="account">
+      <span class="account__status">Signed in as</span>
+      <button class="account__btn" type="button" data-act="account" aria-expanded="false" aria-controls="account-menu">
+        <span class="account__logo">
+          <img src="https://images.squarespace-cdn.com/content/v1/69161197f99bcc4a3b81dd10/1796381574934-VVNNCVOTKE1PT31WYGMT/Brandiful.jpg/?format=300w" alt="" onerror="this.replaceWith('BD')">
+        </span>
+        Brandiful Design
+        <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      </button>
+      <div class="account__menu" id="account-menu" hidden>
+        <a href="#opportunities">Opportunities</a>
+        <a href="#in-progress">In progress</a>
+        <a href="#matching">Matching profile and alerts</a>
+        <a href="https://www.opportunitybromley.com/creative-directory/Blog%20Post%20Title%20One-3zaa9-zlxng-afyyj-jg7ad-2e9s4-g92sn-n2ddc-bgjky-3kjp4-cb97n-xss2c-dhde2-rm84n-7wmel-aw2zf-pansm" target="_blank" rel="noopener">View my public entry &#8599;</a>
+        <hr>
+        <button type="button" data-act="signout">Sign out</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+  <div id="head"></div>
+  <nav class="tabs" id="tabs" aria-label="Member area"></nav>
+  <div id="view"></div>
+</main>
+
+<footer class="site-footer on-navy">
+  <p class="eyebrow">How can we help?</p>
+  <p class="big" role="heading" aria-level="2" style="font-family:var(--font-display);font-weight:700;letter-spacing:.01em">Invest in Bromley&rsquo;s future.</p>
+  <p class="lead">Opportunity Bromley connects businesses and investors with the people, places and opportunities shaping the borough.</p>
+  <hr>
+  <div class="foot">
+    <ul>
+      <li><a href="https://www.opportunitybromley.com/about#about" target="_blank" rel="noopener">About</a></li>
+      <li><a href="https://www.opportunitybromley.com/faqs#faqs" target="_blank" rel="noopener">FAQs</a></li>
+      <li><a href="https://www.opportunitybromley.com/terms-and-conditions" target="_blank" rel="noopener">Terms and conditions</a></li>
+      <li><a href="https://www.opportunitybromley.com/privacy-policy" target="_blank" rel="noopener">Privacy policy</a></li>
+      <li><a href="https://www.opportunitybromley.com/cookie-policy" target="_blank" rel="noopener">Cookie Policy</a></li>
+    </ul>
+    <div>
+      <h3>Visit Us</h3>
+      <p>Bromley Civic Centre<br>Churchill Court<br>2 Westmoreland Road<br>Bromley BR1 1AS</p>
+      <a href="https://www.linkedin.com/company/opportunity-bromley/" target="_blank" rel="noopener" aria-label="Opportunity Bromley on LinkedIn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.05c.53-1 1.83-1.9 3.75-1.9 4 0 4.9 2.6 4.9 6V21h-4v-4.9c0-1.2 0-2.7-1.65-2.7s-1.9 1.3-1.9 2.6V21h-4z"/></svg>
+      </a>
+    </div>
+    <div>
+      <h3>Contact Us</h3>
+      <p><a href="mailto:enquiries@opportunitybromley.com?subject=Website%20enquiry">enquiries@opportunitybromley.com</a></p>
+      <p>Opportunity Bromley &copy; 2026. All rights reserved.</p>
+      <p class="note">This page is a prototype concept. It is not an official Opportunity Bromley page.</p>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<a class="proto-tag" href="#how-it-works">Prototype</a>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------
+     Data. Every opportunity is a real public LinkedIn post, read on
+     6 Dec 2026 and summarised in our own words. Only three kinds count:
+     contract work, posts from businesses and posts from people.
+     Permanent full-time and part-time jobs are left out.
+     ------------------------------------------------------------------ */
+  var TYPES = {
+    contract: { label: 'Contract role', plural: 'Contract roles', def: 'A local organisation is offering freelance, fixed-term or zero-hours work. Permanent full-time and part-time jobs are left out.' },
+    business: { label: 'Business post', plural: 'Business posts', def: 'A company or organisation in the borough posts that it needs creative help, a quote or a supplier.' },
+    person:   { label: 'Personal post', plural: 'Personal posts', def: 'Someone posts from their own profile asking for a creative or a recommendation.' }
+  };
+  var MATCH = ['', 'Possible match', 'Good match', 'Strong match'];
+  var STAGES = [['saved', 'Saved'], ['contacted', 'Contacted'], ['talking', 'In conversation'], ['won', 'Won']];
+  var SERVICES = ['Brand strategy and messaging', 'Visual identity', 'Websites', 'Brochures and print', 'Infographics', 'Presentations'];
+  var AREAS = ['Bromley', 'Beckenham', 'Orpington', 'Chislehurst', 'Penge', 'West Wickham', 'Petts Wood', 'Biggin Hill'];
+  var ALERTS = [['instant', 'As soon as one is found'], ['daily', 'One email each morning'], ['weekly', 'One email every Monday'], ['off', 'No emails']];
+  var ENTRY_URL = 'https://www.opportunitybromley.com/creative-directory/Blog%20Post%20Title%20One-3zaa9-zlxng-afyyj-jg7ad-2e9s4-g92sn-n2ddc-bgjky-3kjp4-cb97n-xss2c-dhde2-rm84n-7wmel-aw2zf-pansm';
+  var BRANDIFUL_LOGO = 'https://images.squarespace-cdn.com/content/v1/69161197f99bcc4a3b81dd10/1796381574934-VVNNCVOTKE1PT31WYGMT/Brandiful.jpg/?format=500w';
+
+  var OPPS = [
+    {
+      id: 'opportunity-bromley-prospectus',
+      type: 'business',
+      match: 3,
+      title: 'Opportunity Bromley wants a creative partner for its Bondholder prospectus',
+      org: 'Opportunity Bromley',
+      area: 'Bromley',
+      posted: '2026-12-04',
+      deadline: '2026-12-14',
+      sourceKind: 'LinkedIn post',
+      url: 'https://www.linkedin.com/posts/opportunity-bromley_bromleycreatives-creativeopportunity-opportunitybromley-activity-7534618068753362944-lCeR',
+      summary: 'Opportunity Bromley is commissioning a prospectus to promote its Bondholder Scheme and is calling on local creatives, designers and content specialists to make it. The work covers copywriting, content development and design, for print and digital. The post says the prospectus will help set the visual and editorial direction of the Opportunity Bromley brand.',
+      says: [
+        'One commission: copywriting, content development and design',
+        'For print and digital channels',
+        'Proposals of up to 1,500 words, by 9am on Monday 14 December',
+        'The brief is linked from the first comment under the post'
+      ],
+      why: [
+        ['Brochures and print', 'A designed prospectus is work your entry lists.'],
+        ['Brand strategy and messaging', 'The prospectus is meant to set the look and voice of the brand, not only fill pages.'],
+        ['Bromley', 'Opportunity Bromley is based in the borough and is asking for local creatives.']
+      ],
+      chips: ['Brochures and print', 'Brand strategy and messaging', 'Visual identity'],
+      facts: [['Commission', 'Bondholder Scheme prospectus'], ['Covers', 'Copywriting, content and design'], ['Proposal', 'Up to 1,500 words'], ['Closes', '9am, Mon 14 Dec 2026'], ['Posted', '4 Dec 2026'], ['Found on', 'LinkedIn, posted by Opportunity Bromley']],
+      approach: 'This needs a written proposal, and the deadline is close, so start with the brief linked from the first comment. The page it links to says you can pitch for the words, the design, or both, alone or as a team. For Brandiful that means a design-led proposal, with a copywriter from the Creative Directory if you want to cover the words too.',
+      draft: 'Hello,\n\nI saw your call for a creative partner for the Bondholder Scheme prospectus. I run Brandiful, a branding and design studio based in Bromley, and we plan to submit a proposal before the 14 December deadline.\n\nWe would pitch for the design, and may team up with a copywriter from the Creative Directory for the words. If there is anything bidders should know beyond the brief, we would be glad to hear it.\n\nBest wishes,\nDan White\nBrandiful Design'
+    },
+    {
+      id: 'bromley-fc-academy-media',
+      type: 'person',
+      match: 1,
+      title: 'Bromley FC Academy is looking for volunteer media assistants',
+      org: 'Bromley FC Academy',
+      area: 'Bromley',
+      posted: '2026-11-21',
+      deadline: null,
+      sourceKind: 'LinkedIn post',
+      url: 'https://www.linkedin.com/feed/update/urn:li:activity:7529837882006544384/',
+      summary: 'The Head of Academy Media and Marketing at Bromley Football Club posted from a personal profile that the Academy wants creative media assistants. They would make content for the Academy social media channels, using photography, video, editing and graphic design. The post says the role is voluntary.',
+      says: [
+        'Voluntary role, so unpaid',
+        'At the ground at least once a week, with some remote work',
+        'Photography, videography, editing and graphic design',
+        'Apply with a CV and examples of work; contact details are in the post'
+      ],
+      why: [
+        ['Graphic design', 'The post lists graphic design among the skills wanted.'],
+        ['Only a possible match', 'It is unpaid and for one person, pitched at people building a portfolio, not a commission for a studio.'],
+        ['Bromley', 'Bromley FC is based at Hayes Lane in Bromley.']
+      ],
+      chips: ['Visual identity'],
+      facts: [['Wanted', 'Media assistants, Bromley FC Academy'], ['Terms', 'Voluntary'], ['Posted', '21 Nov 2026'], ['Posted by', 'Head of Academy Media and Marketing'], ['Found on', 'LinkedIn, personal profile']],
+      approach: 'This suits a student or junior designer more than a studio, so most members with an entry like yours would pass on it. If you have a junior who wants sports work for a portfolio, it could be worth a reply. Otherwise choose Not for me and say why. That is what stops leads like this reaching you.',
+      draft: 'Hello,\n\nI saw your post about media assistants for the Bromley FC Academy. I run Brandiful, a branding and design studio in Bromley.\n\nThe voluntary role is not one for the studio itself, but we would be glad to help in another way, for example with design templates for the Academy channels.\n\nIf that would be useful, I would be happy to talk.\n\nBest wishes,\nDan White\nBrandiful Design'
+    },
+    {
+      id: 'the-team-artworker-cover',
+      type: 'contract',
+      match: 2,
+      title: 'THE·TEAM needs a creative artworker for maternity cover',
+      org: 'THE·TEAM',
+      area: 'Orpington',
+      posted: '2026-11-25',
+      deadline: null,
+      sourceKind: 'LinkedIn post',
+      url: 'https://www.linkedin.com/posts/events-jobs-co-uk_eventprofs-eventsjobs-eventdesign-activity-7531367411422396417-PT0x',
+      summary: 'THE·TEAM in Orpington needs a creative artworker to cover maternity leave. The post says the work is preparing design files for its Amex F1 UK and Amex NFL UK projects, alongside the creative leads and account teams. The role was shared on LinkedIn by the jobs board events-jobs.co.uk.',
+      says: [
+        'Creative Artworker, maternity cover',
+        'Based in Orpington',
+        'Preparing design files for Amex F1 UK and Amex NFL UK',
+        'Apply through the link in the post'
+      ],
+      why: [
+        ['Brochures and print', 'The role is preparing design files, the production side of the print work your entry lists.'],
+        ['Only a good match', 'It is cover for one in-house role, not a brief a studio can pitch for.'],
+        ['Orpington', 'The role is based in Orpington, inside the borough.']
+      ],
+      chips: ['Brochures and print'],
+      facts: [['Advertised role', 'Creative Artworker'], ['Contract', 'Maternity cover'], ['Based', 'Orpington'], ['Posted', '25 Nov 2026'], ['Found on', 'LinkedIn, posted by events-jobs.co.uk']],
+      approach: 'This is cover for one in-house role, so it suits a freelance artworker more than a studio. If Brandiful has spare capacity, the angle is to offer the cover as a service: a named designer on agreed days for the length of the leave. Apply through the link in the post and say plainly that you are a studio.',
+      draft: 'Hello,\n\nI saw the Creative Artworker maternity cover role at THE·TEAM, shared by events-jobs.co.uk. I run Brandiful, a branding and design studio in Bromley, not far from Orpington.\n\nPreparing artwork for print and screen is everyday work for us. Would you consider a studio covering the role, with a named designer on agreed days for the length of the leave?\n\nIf so, I would be glad to send examples and talk through how it could work.\n\nBest wishes,\nDan White\nBrandiful Design'
+    },
+    {
+      id: 'made-up-freelance-designer',
+      type: 'person',
+      match: 1,
+      title: 'Made Up Ltd has freelance work for a senior creative designer',
+      org: 'Made Up Ltd',
+      area: 'Beckenham',
+      posted: '2026-10-06',
+      deadline: null,
+      sourceKind: 'LinkedIn post',
+      url: 'https://www.linkedin.com/feed/update/urn:li:activity:7513218724208758784/',
+      summary: 'The Head of Projects at Made Up Ltd posted from a personal profile that its Beckenham design studio has freelance work for a senior creative designer. The work is spatial design for live experiences and retail spaces, from first concept to detailed designs. The post asks for strong SketchUp and Adobe Creative Suite skills and a portfolio of spatial design.',
+      says: [
+        'Freelance, hybrid, at the studio in Beckenham',
+        'Spatial design for live experiences and retail environments',
+        'SketchUp and Adobe Creative Suite, with a spatial design portfolio',
+        'Apply with a CV and portfolio; contact details are in the post'
+      ],
+      why: [
+        ['Brand work', 'The post is about spaces that connect brands with people, which is where your brand work overlaps.'],
+        ['Only a possible match', 'It asks for 3D and spatial design, which your entry does not list.'],
+        ['Beckenham', 'The studio is in Beckenham, inside the borough.']
+      ],
+      chips: ['Visual identity'],
+      facts: [['Wanted', 'Senior Creative Designer'], ['Terms', 'Freelance, hybrid'], ['Based', 'Beckenham'], ['Posted', '6 Oct 2026'], ['Posted by', 'Head of Projects'], ['Found on', 'LinkedIn, personal profile']],
+      approach: 'The post is two months old, so check the work is still on offer before you spend time on it. It asks for a spatial designer, which Brandiful is not, so most studios like yours would pass. The reason to reply anyway is the neighbour: a studio in Beckenham that builds brand spaces may need graphics, print and identity work alongside them.',
+      draft: 'Hello,\n\nI saw your post about freelance design work at Made Up. I run Brandiful, a branding and design studio just up the road in Bromley.\n\nSpatial design is not our field, so I am not applying for the role. I am writing because our work sits next to yours: graphics, print and brand identity. If a project ever needs that side covered, we would be glad to help.\n\nWould you be open to a quick call or a coffee?\n\nBest wishes,\nDan White\nBrandiful Design'
+    },
+    {
+      id: 'veolia-outreach-officer',
+      type: 'contract',
+      match: 1,
+      title: 'Veolia is hiring a communications and outreach officer on a six-month contract',
+      org: 'Veolia',
+      area: 'Bromley',
+      posted: '2026-11-20',
+      deadline: null,
+      sourceKind: 'LinkedIn post',
+      url: 'https://www.linkedin.com/feed/update/urn:li:activity:7529509565042696192/',
+      summary: 'A recruiter at Veolia posted that the company is hiring an Education, Communications & Outreach Officer on a six-month fixed-term contract. The role is based at its Bromley and East Kent offices, with hybrid working. The post says it is about community engagement and encouraging recycling and waste reduction.',
+      says: [
+        'Education, Communications & Outreach Officer, six-month fixed-term contract',
+        '£32,000 plus benefits, 40 hours a week',
+        'Based at the Bromley and East Kent offices, hybrid working',
+        'Apply through the link in the post, which goes to the Veolia careers site'
+      ],
+      why: [
+        ['Brochures and print', 'The full job description says this officer briefs design agencies and printers for marketing materials, the kind of work your entry lists.'],
+        ['Only a possible match', 'It is a six-month contract for one full-time employee, not a brief a studio can pitch for.'],
+        ['Bromley', 'The role is based in Bromley, and its recycling campaigns cover the borough.']
+      ],
+      chips: ['Brochures and print'],
+      facts: [['Advertised role', 'Education, Communications & Outreach Officer'], ['Contract', 'Six-month fixed term'], ['Salary', '£32,000 plus benefits'], ['Hours', '40 a week, hybrid'], ['Based', 'Bromley and East Kent offices'], ['Posted', '20 Nov 2026'], ['Still open', 'Yes, on the Veolia careers site on 6 Dec 2026'], ['Found on', 'LinkedIn, posted by a Veolia recruiter']],
+      approach: 'This is a job for one person, so a studio cannot take it on, and most members with an entry like yours would pass. If you know a freelance communicator who wants six months of work, pass it on: the careers page asks for a one-page cover letter and a two-page CV, and lists a full UK driving licence as essential. For Brandiful the opening is a different one. The job description says this officer briefs design agencies and printers for marketing materials, which suggests the team buys in design. Introduce the studio as a local supplier.',
+      draft: 'Hello,\n\nI saw your post about the Education, Communications & Outreach Officer role in Bromley. I run Brandiful, a branding and design studio based in the town.\n\nI am not applying for the role. I am writing because the job description mentions briefing design agencies and printers for marketing materials. That is our work: brochures, print and infographics.\n\nCould you point me to the right person in the Education, Communications and Outreach team? I would be glad to send examples.\n\nBest wishes,\nDan White\nBrandiful Design'
+    },
+    {
+      id: 'tlicn-public-artwork',
+      type: 'business',
+      match: 1,
+      title: 'TLICN invites artists and designers to tender for a permanent public artwork',
+      org: 'The London Irish Construction Network (TLICN)',
+      area: 'Beckenham',
+      areaLabel: 'Beckenham (location not confirmed)',
+      posted: '2026-12-01',
+      deadline: null,
+      sourceKind: 'LinkedIn post',
+      url: 'https://www.linkedin.com/posts/tlicn_irishinlondon-networkingworks-commemeration-activity-7533537590780538881-gBVR',
+      summary: 'The London Irish Construction Network says it is commissioning a permanent, publicly accessible artwork or installation together with Liam Conlon, the MP for Beckenham and Penge. The work will commemorate the achievements and sacrifices of the London Irish over the centuries. The post says the project is at an early stage and that an invitation to tender was going out that day to artists and designers.',
+      says: [
+        'A permanent, publicly accessible artwork or installation',
+        'Invitation to tender issued on 1 December, to artists and designers',
+        'For experienced and suitably qualified artists or designers',
+        'Register interest by email; the address is in the post'
+      ],
+      why: [
+        ['Open to designers', 'The invitation is addressed to designers as well as artists.'],
+        ['Only a possible match', 'A permanent public artwork is not work your entry lists, so no service is shown as matching.'],
+        ['Beckenham and Penge', 'The MP for Beckenham and Penge is named as a partner in the commission. The post does not say where the artwork will stand, and TLICN is a London-wide network, so the link to the borough is not confirmed.']
+      ],
+      chips: [],
+      facts: [['Commission', 'Permanent public artwork or installation'], ['Open to', 'Artists and designers'], ['Stage', 'Early. Invitation to tender issued 1 Dec 2026'], ['Deadline', 'None given in the post'], ['Location', 'Not stated in the post'], ['Posted', '1 Dec 2026'], ['Found on', 'LinkedIn, posted by TLICN']],
+      approach: 'Register interest by email first, as the post asks, so the tender documents reach you. Then ask two things before you spend time on it: where the artwork will stand, and whether a designer can bid jointly with an artist. A studio like Brandiful would not make a permanent artwork alone. The realistic route is a joint bid led by an artist or sculptor from the Creative Directory, with Brandiful shaping the story, the proposal and any graphics around the piece.',
+      draft: 'Hello,\n\nI saw your post about the invitation to tender for a permanent artwork commemorating the London Irish. I run Brandiful, a branding and design studio based in Bromley, and I would like to register our interest.\n\nCould you send the tender documents? It would also help to know where the artwork is planned to stand, and whether you welcome joint bids from a designer working with an artist.\n\nBest wishes,\nDan White\nBrandiful Design'
+    }
+  ];
+
+  /* ------------------------------------------------------------------ state */
+  var KEY = 'creative-bromley-opportunities-prototype-v2';
+  function defaults() {
+    return { status: {}, feedback: {}, reason: {}, drafts: {}, value: {},
+      prefs: { services: SERVICES.slice(), types: Object.keys(TYPES), areas: AREAS.slice(), alerts: 'daily', exclude: '' } };
+  }
+  var state = defaults();
+  try {
+    var stored = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (stored && stored.prefs) { state = Object.assign(defaults(), stored); }
+  } catch (e) { /* storage unavailable: run from defaults */ }
+  var filters = { type: 'all', area: 'all', sort: 'match', q: '' };
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } }
+
+  /* ------------------------------------------------------------------ helpers */
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function find(id) { return OPPS.filter(function (o) { return o.id === id; })[0]; }
+  function statusOf(id) { return state.status[id] || 'new'; }
+  function stageLabel(key) { var s = STAGES.filter(function (x) { return x[0] === key; })[0]; return s ? s[1] : ''; }
+  function fmt(iso) { return new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); }
+  function fmtShort(iso) { return new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }); }
+  function daysUntil(iso) {
+    var p = iso.split('-').map(Number), now = new Date();
+    return Math.round((Date.UTC(p[0], p[1] - 1, p[2]) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+  }
+  function dueText(o) {
+    if (!o.deadline) { return ''; }
+    var d = daysUntil(o.deadline);
+    if (d < 0) { return 'Closed ' + fmtShort(o.deadline); }
+    if (d === 0) { return 'Closes today'; }
+    return 'Closes ' + fmtShort(o.deadline) + ', ' + d + (d === 1 ? ' day' : ' days') + ' left';
+  }
+  function inPrefs(o) { return state.prefs.types.indexOf(o.type) > -1 && state.prefs.areas.indexOf(o.area) > -1; }
+  function activeOpps() { return OPPS.filter(function (o) { return statusOf(o.id) !== 'dismissed' && inPrefs(o); }); }
+  function progressOpps() { return OPPS.filter(function (o) { return stageLabel(statusOf(o.id)) !== ''; }); }
+  function typeBlock(o, inline) { return '<div class="type type--' + o.type + (inline ? ' type--inline' : '') + '"><span>' + TYPES[o.type].label + '</span></div>'; }
+  function matchHTML(n) {
+    return '<span class="match"><span class="dots" aria-hidden="true">' + [1, 2, 3].map(function (i) { return '<i class="' + (i <= n ? 'on' : '') + '"></i>'; }).join('') + '</span>' + MATCH[n] + '</span>';
+  }
+  function metaHTML(o) {
+    var due = dueText(o);
+    return '<ul class="meta"><li>' + esc(o.org) + '</li><li>' + esc(o.areaLabel || o.area) + '</li><li>Posted ' + fmt(o.posted) + '</li><li>' + esc(o.sourceKind) + '</li>' + (due ? '<li class="due">' + esc(due) + '</li>' : '') + '</ul>';
+  }
+
+  var toastTimer = null, toastUndo = null;
+  function toast(msg, undo) {
+    var t = $('toast');
+    toastUndo = undo || null;
+    t.innerHTML = '<span>' + esc(msg) + '</span>' + (undo ? '<button type="button" data-act="undo">Undo</button>' : '');
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, undo ? 7000 : 4200);
+  }
+
+  /* ------------------------------------------------------------------ views */
+  function headHTML(view) {
+    if (view === 'opportunities') {
+      var p = state.prefs;
+      var cover = p.areas.length === AREAS.length ? 'The whole borough' : p.areas.length + ' of ' + AREAS.length + ' areas';
+      return '<section class="hero">' +
+        '<div><p class="eyebrow"><span>Member area</span></p><h1>Your opportunities.</h1>' +
+        '<p class="lead">Local people and organisations looking for creative help, found on LinkedIn each morning and matched to your <strong>Creative Bromley Directory</strong> entry. Reply while it is fresh.</p></div>' +
+        '<div class="asides">' +
+          '<div class="aside"><h2>Matched to your entry</h2><p>Advertising &amp; Marketing. ' + p.services.length + ' of ' + SERVICES.length + ' services. ' + cover + '.</p><a class="btn" href="#matching">Edit matching</a></div>' +
+          '<div class="aside"><h2>Spotted a post we missed?</h2><p>Send us the link to a LinkedIn post from the borough. We&rsquo;ll match it to the right members.</p><button class="btn" type="button" data-act="share-lead">Share a LinkedIn post</button></div>' +
+        '</div></section>';
+    }
+    var titles = {
+      'in-progress': ['In progress.', 'Everything you have saved or replied to, in one place. Move each one along as it develops.'],
+      'matching': ['Your matching profile.', 'We start from your directory entry. Tell us what you want more of and how often to hear from us.'],
+      'how-it-works': ['How it works.', 'What we look for, where it comes from, and what is real in this prototype.']
+    };
+    var t = titles[view];
+    if (!t) { return ''; }
+    return '<section class="hero hero--plain"><div><p class="eyebrow"><span>Member area</span></p><h1>' + t[0] + '</h1><p class="lead">' + t[1] + '</p></div></section>';
+  }
+
+  function tabsHTML(view) {
+    var fresh = activeOpps().filter(function (o) { return statusOf(o.id) === 'new'; }).length;
+    var prog = progressOpps().length;
+    var cur = view.indexOf('opp-') === 0 ? 'opportunities' : view;
+    function tab(id, label, n, word) {
+      return '<a class="tab" href="#' + id + '"' + (cur === id ? ' aria-current="page"' : '') + '>' + label +
+        (n ? ' <span class="count">' + n + '<span class="sr"> ' + word + '</span></span>' : '') + '</a>';
+    }
+    return tab('opportunities', 'Opportunities', fresh, 'new') + tab('in-progress', 'In progress', prog, 'tracked') + tab('matching', 'Matching profile') + tab('how-it-works', 'How it works');
+  }
+
+  function cardHTML(o) {
+    var st = statusOf(o.id), tracked = stageLabel(st);
+    return '<article class="opp" aria-labelledby="t-' + o.id + '">' + typeBlock(o) +
+      '<div><div class="opp__top"><h3 id="t-' + o.id + '"><a href="#opp-' + o.id + '">' + esc(o.title) + '</a></h3>' + matchHTML(o.match) + '</div>' +
+      metaHTML(o) + '<p>' + esc(o.summary) + '</p>' +
+      (o.chips.length ? '<ul class="chips" aria-label="Services in your entry that this matches">' + o.chips.map(function (c) { return '<li class="chip">' + esc(c) + '</li>'; }).join('') + '</ul>' : '') +
+      '<div class="opp__actions"><a class="btn btn--sm" href="#opp-' + o.id + '">View details</a>' +
+      (tracked ? '<span class="pill">' + tracked + '</span>' : '<button class="link" type="button" data-act="save" data-id="' + o.id + '">Save</button>') +
+      '<button class="link" type="button" data-act="dismiss-open" data-id="' + o.id + '" aria-expanded="false" aria-controls="reasons-' + o.id + '">Not for me</button>' +
+      '<a class="link" href="' + o.url + '" target="_blank" rel="noopener">Open on LinkedIn<span aria-hidden="true"> &#8599;</span></a></div>' +
+      '<div class="reasons" id="reasons-' + o.id + '" hidden><strong>What is wrong with it?</strong>' +
+      ['Wrong kind of work', 'Too far away', 'Not a real opportunity', 'Something else'].map(function (r) { return '<button class="reason" type="button" data-act="dismiss" data-id="' + o.id + '" data-reason="' + r + '">' + r + '</button>'; }).join('') +
+      '</div></div></article>';
+  }
+
+  /* a kind with no real lead yet shows as an open slot; nothing is invented to fill it */
+  function pendingHTML() {
+    return Object.keys(TYPES).filter(function (k) { return !OPPS.some(function (o) { return o.type === k; }); }).map(function (k) {
+      return '<div class="opp opp--pending" role="note"><div class="type type--' + k + '"><span>' + TYPES[k].label + '</span></div>' +
+        '<div><b>SLOT HELD</b><p>No real, current ' + TYPES[k].label.toLowerCase() + ' from the borough turned up in the latest LinkedIn search. Nothing has been invented to fill this slot.</p></div></div>';
+    }).join('');
+  }
+
+  function listHTML() {
+    var q = filters.q.trim().toLowerCase();
+    var unfiltered = filters.type === 'all' && filters.area === 'all' && !q;
+    var base = activeOpps();
+    var rows = base.filter(function (o) {
+      if (filters.type !== 'all' && o.type !== filters.type) { return false; }
+      if (filters.area !== 'all' && o.area !== filters.area) { return false; }
+      if (q && (o.title + ' ' + o.org + ' ' + o.summary + ' ' + o.chips.join(' ')).toLowerCase().indexOf(q) < 0) { return false; }
+      return true;
+    });
+    rows.sort(function (a, b) {
+      if (filters.sort === 'new') { return a.posted < b.posted ? 1 : -1; }
+      if (filters.sort === 'closing') { return (a.deadline || '9999') < (b.deadline || '9999') ? -1 : 1; }
+      return b.match - a.match || (a.posted < b.posted ? 1 : -1);
+    });
+    var hiddenByPrefs = OPPS.filter(function (o) { return statusOf(o.id) !== 'dismissed' && !inPrefs(o); }).length;
+    var dismissed = OPPS.filter(function (o) { return statusOf(o.id) === 'dismissed'; }).length;
+    var html = '<div class="list-head"><h2>' + rows.length + (rows.length === 1 ? ' opportunity' : ' opportunities') + ' matched to Brandiful Design</h2><p>Last checked 6 Dec 2026</p></div>';
+    if (rows.length) {
+      html += rows.map(cardHTML).join('');
+    } else if (unfiltered) {
+      html += '<div class="empty"><h3>Nothing new right now.</h3><p>We check every morning and will email you when something in the borough fits your entry.</p></div>';
+    } else if (filters.type !== 'all' && !q && filters.area === 'all') {
+      html += '<div class="empty"><h3>No ' + TYPES[filters.type].plural.toLowerCase() + ' right now.</h3><p>Nothing of this kind in the borough fits your entry at the moment. We check every morning and will email you when one appears.</p><button class="btn btn--sm" type="button" data-act="clear-filters">Show everything</button></div>';
+    } else {
+      html += '<div class="empty"><h3>Nothing matches those filters.</h3><p>Try a different type or area, or clear the search.</p><button class="btn btn--sm" type="button" data-act="clear-filters">Clear filters</button></div>';
+    }
+    if (unfiltered) { html += pendingHTML(); }
+    var notes = [];
+    if (dismissed) { notes.push(dismissed + ' hidden as not for you. <button class="link" type="button" data-act="restore">Show again</button>'); }
+    if (hiddenByPrefs) { notes.push(hiddenByPrefs + ' outside your matching profile. <a class="link" href="#matching">Edit matching</a>'); }
+    if (notes.length) { html += '<p class="hidden-note">' + notes.join(' &nbsp; ') + '</p>'; }
+    return html;
+  }
+
+  function opportunitiesHTML() {
+    function opt(v, label, cur) { return '<option value="' + v + '"' + (cur === v ? ' selected' : '') + '>' + label + '</option>'; }
+    return '<div class="work"><aside class="filters" aria-label="Filter opportunities">' +
+      '<div class="filter"><label for="f-type">Type :</label><select id="f-type" data-filter="type">' + opt('all', 'All', filters.type) + Object.keys(TYPES).map(function (k) { return opt(k, TYPES[k].plural, filters.type); }).join('') + '</select></div>' +
+      '<div class="filter"><label for="f-area">Area :</label><select id="f-area" data-filter="area">' + opt('all', 'All', filters.area) + AREAS.map(function (a) { return opt(a, a, filters.area); }).join('') + '</select></div>' +
+      '<div class="filter"><label for="f-sort">Sort :</label><select id="f-sort" data-filter="sort">' + opt('match', 'Best match', filters.sort) + opt('new', 'Newest', filters.sort) + opt('closing', 'Closing soonest', filters.sort) + '</select></div>' +
+      '<div class="filter"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="5" cy="5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 8l3.2 3.2" stroke="currentColor" stroke-width="1.5"/></svg><label class="sr" for="f-q">Search opportunities</label><input id="f-q" type="search" data-filter="q" placeholder="Search" value="' + esc(filters.q) + '"></div>' +
+      '<p class="list-note">Found and matched automatically, then summarised in our own words. Always read the original on LinkedIn before you reply.</p>' +
+      '</aside><section id="list" aria-live="polite">' + listHTML() + '</section></div>';
+  }
+
+  function detailHTML(o) {
+    var st = statusOf(o.id), fb = state.feedback[o.id] || '';
+    var draft = state.drafts[o.id] != null ? state.drafts[o.id] : o.draft;
+    var noun = /post/i.test(o.sourceKind) ? 'post' : 'listing';
+    return '<div class="detail"><article>' +
+      '<a class="back" href="#opportunities">&larr; All opportunities</a>' +
+      '<div class="detail__kicker">' + typeBlock(o, true) + matchHTML(o.match) + '</div>' +
+      '<h1>' + esc(o.title) + '</h1>' + metaHTML(o) +
+      '<h2>What it says</h2><p class="big">' + esc(o.summary) + '</p><ul class="ticks">' + o.says.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' +
+      '<h2>Why we matched it to you</h2><dl class="why">' + o.why.map(function (w) { return '<div><dt>' + esc(w[0]) + '</dt><dd>' + esc(w[1]) + '</dd></div>'; }).join('') + '</dl>' +
+      '<h2>How to approach it</h2><p>' + esc(o.approach) + '</p>' +
+      '<h2><label for="draft-' + o.id + '">A first message to edit</label></h2>' +
+      '<textarea class="draft" id="draft-' + o.id + '" data-draft="' + o.id + '">' + esc(draft) + '</textarea>' +
+      '<div class="row"><button class="btn" type="button" data-act="copy" data-id="' + o.id + '">Copy message</button>' +
+      '<button class="link" type="button" data-act="reset-draft" data-id="' + o.id + '">Start again from our draft</button></div>' +
+      '<p class="small" style="margin-top:14px">You send it yourself from your own LinkedIn account. We never contact anyone on your behalf.</p>' +
+      '</article><aside class="side">' +
+      '<div class="panel on-navy"><h2>The ' + noun + '</h2><dl class="facts">' + o.facts.map(function (f) { return '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
+      '<a class="btn btn--mint" href="' + o.url + '" target="_blank" rel="noopener">Open on LinkedIn &#8599;</a>' +
+      '<p class="small">Summary written from the public ' + noun + '. Check the original before you reply.</p></div>' +
+      '<div class="box"><h2>Track it</h2><p>Only you and the Creative Bromley team see this.</p><div class="steps">' +
+      STAGES.map(function (s) { return '<button class="step" type="button" data-act="stage" data-id="' + o.id + '" data-stage="' + s[0] + '" aria-pressed="' + (st === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div>' +
+      (st === 'won' ? '<div class="field"><label for="val-' + o.id + '">Roughly what is it worth? (optional)</label><select id="val-' + o.id + '" data-value="' + o.id + '">' +
+        ['Prefer not to say', 'Under £1,000', '£1,000 to £5,000', '£5,000 to £20,000', 'Over £20,000'].map(function (v) { return '<option' + (state.value[o.id] === v ? ' selected' : '') + '>' + v + '</option>'; }).join('') +
+        '</select><span>Helps the council show what the directory brings in. Never published.</span></div>' : '') +
+      '</div>' +
+      '<div class="box"><h2>Was this a useful match?</h2><p>Your answer tunes what we send you next.</p><div class="thumbs">' +
+      '<button class="reason" type="button" data-act="feedback" data-id="' + o.id + '" data-v="yes" aria-pressed="' + (fb === 'yes') + '">Yes, more like this</button>' +
+      '<button class="reason" type="button" data-act="feedback" data-id="' + o.id + '" data-v="no" aria-pressed="' + (fb === 'no') + '">No</button></div></div>' +
+      '</aside></div>';
+  }
+
+  function progressHTML() {
+    var any = progressOpps().length;
+    var html = '<div class="page">';
+    if (!any) {
+      html += '<div class="empty" style="border-top:0;padding-top:0"><h3>Nothing here yet.</h3><p>Save an opportunity and it appears here. Mark it contacted when you reply, and won when it turns into work.</p><a class="btn btn--sm" href="#opportunities">See your opportunities</a></div>';
+    }
+    html += '<div class="board"' + (any ? '' : ' aria-hidden="true" style="opacity:.55"') + '>' + STAGES.map(function (s) {
+      var rows = OPPS.filter(function (o) { return statusOf(o.id) === s[0]; });
+      return '<section class="col"><h2>' + s[1] + ' <span class="count">' + rows.length + '</span></h2>' +
+        (rows.length ? rows.map(function (o) {
+          return '<div class="mini">' + typeBlock(o, true).replace('type--inline', 'type--inline" style="justify-self:start;font-size:12px') +
+            '<h3><a href="#opp-' + o.id + '">' + esc(o.title) + '</a></h3><p>' + esc(o.org) + ', ' + esc(o.areaLabel || o.area) + '</p>' +
+            '<label class="sr" for="mv-' + o.id + '">Move ' + esc(o.title) + '</label><select id="mv-' + o.id + '" data-move="' + o.id + '">' +
+            STAGES.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === s[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') +
+            '<option value="new">Remove from tracking</option></select></div>';
+        }).join('') : '<p class="col__empty">Empty</p>') + '</section>';
+    }).join('') + '</div></div>';
+    return html;
+  }
+
+  function matchingHTML() {
+    var p = state.prefs;
+    function toggles(list, sel, group) {
+      return '<div class="toggles">' + list.map(function (x) { return '<button class="toggle" type="button" data-act="pref" data-group="' + group + '" data-v="' + esc(x) + '" aria-pressed="' + (sel.indexOf(x) > -1) + '">' + esc(x) + '</button>'; }).join('') + '</div>';
+    }
+    return '<div class="page"><div class="profile">' +
+      '<section class="entry" aria-label="Your directory entry"><div class="entry__logo"><img src="' + BRANDIFUL_LOGO + '" alt="Brandiful" onerror="this.replaceWith(\'Brandiful\')"></div>' +
+      '<div class="entry__body"><h2>Brandiful Design</h2><dl>' +
+      '<div><dt>Category</dt><dd>Advertising &amp; Marketing</dd></div>' +
+      '<div><dt>Business type</dt><dd>Limited Company</dd></div>' +
+      '<div><dt>Based</dt><dd>Contingent Works, Bromley</dd></div>' +
+      '<div><dt>What you do</dt><dd>Independent branding and design studio. Messaging, visual identity, websites, brochures, infographics and presentations.</dd></div>' +
+      '</dl><a class="link" href="' + ENTRY_URL + '" target="_blank" rel="noopener">View your public entry &#8599;</a></div></section>' +
+      '<form class="prefs" id="prefs">' +
+      '<fieldset><legend>Work you want to hear about</legend><p class="hint">Taken from your entry. Switch off anything you are not taking on at the moment.</p>' + toggles(SERVICES, p.services, 'services') + '</fieldset>' +
+      '<fieldset><legend>Kinds of opportunity</legend><div class="checks">' + Object.keys(TYPES).map(function (k) {
+        return '<label class="check" for="ty-' + k + '"><input type="checkbox" id="ty-' + k + '" data-type="' + k + '"' + (p.types.indexOf(k) > -1 ? ' checked' : '') + '><span><b>' + TYPES[k].plural + '</b>' + TYPES[k].def + '</span></label>';
+      }).join('') + '</div></fieldset>' +
+      '<fieldset><legend>Where</legend><p class="hint">We only keep posts from people and organisations in the borough. Narrow it further if you like.</p>' + toggles(AREAS, p.areas, 'areas') + '</fieldset>' +
+      '<fieldset><legend>Emails</legend><p class="hint">Sent to the contact email on your directory entry.</p><div class="checks">' + ALERTS.map(function (a) {
+        return '<label class="check" for="al-' + a[0] + '"><input type="radio" name="alerts" id="al-' + a[0] + '" value="' + a[0] + '"' + (p.alerts === a[0] ? ' checked' : '') + '><span><b>' + a[1] + '</b></span></label>';
+      }).join('') + '</div></fieldset>' +
+      '<fieldset><legend><label for="exclude">Words to leave out</label></legend><p class="hint">Listings containing these words are never shown. Separate them with commas.</p>' +
+      '<div class="field" style="margin-top:0;max-width:420px"><input type="text" id="exclude" value="' + esc(p.exclude) + '" placeholder="unpaid, internship, kitchen designer"></div></fieldset>' +
+      '<button class="btn" type="submit">Save changes</button></form></div></div>';
+  }
+
+  function howHTML() {
+    return '<div class="page">' +
+      '<ol class="how">' +
+      '<li><h3>We look</h3><p>LinkedIn is our only source. Each morning we search its public posts for people and businesses asking for creative help, and for contract work on offer.</p></li>' +
+      '<li><h3>We check it is local</h3><p>We keep only the ones from people and organisations based in the London Borough of Bromley, from Penge to Biggin Hill. Where a link to the borough is not confirmed, the lead says so.</p></li>' +
+      '<li><h3>We match</h3><p>Each one is sorted into the directory&rsquo;s own categories and sent only to the members whose entry fits. Nobody sees the whole feed.</p></li>' +
+      '<li><h3>You reply</h3><p>You open the original on LinkedIn and respond yourself. We never message anyone for you.</p></li>' +
+      '</ol>' +
+      '<p class="how-note">It all runs automatically, with no manual check, so a lead reaches you the morning it is found. If one is wrong, choose <strong>Not for me</strong> and tell us why. That is what keeps the matching accurate.</p>' +
+      '<h2 class="section-title">Three kinds of opportunity</h2><div class="kinds">' + Object.keys(TYPES).map(function (k) {
+        return '<div class="kind"><div class="type type--' + k + '"><span>' + TYPES[k].label + '</span></div><p>' + TYPES[k].def + '</p></div>';
+      }).join('') + '</div>' +
+      '<h2 class="section-title">About this prototype</h2><div class="truth">' +
+      '<div><h3>Real</h3><ul>' + OPPS.map(function (o) { return '<li><a href="' + o.url + '" target="_blank" rel="noopener">' + esc(o.org) + '</a>, ' + esc(o.sourceKind) + ', posted ' + fmt(o.posted) + '</li>'; }).join('') +
+      '<li>Brandiful Design&rsquo;s category, business type and services, taken from its public directory entry</li><li>The site header, footer, colours and type, taken from opportunitybromley.com</li></ul></div>' +
+      '<div><h3>Simulated</h3><ul><li>Signing in. No account or password exists.</li><li>Match strength and the reasons shown. They were written for this demo, not produced by a matching engine.</li><li>Email alerts, the daily search and the form for sharing a LinkedIn post.</li><li>Tracking is kept in this browser only.</li></ul></div>' +
+      '</div></div>';
+  }
+
+  /* ------------------------------------------------------------------ render and route */
+  function currentView() {
+    var h = (location.hash || '').replace(/^#/, '');
+    if (!h) { return 'opportunities'; }
+    if (h.indexOf('opp-') === 0 && find(h.slice(4))) { return h; }
+    return ['opportunities', 'in-progress', 'matching', 'how-it-works'].indexOf(h) > -1 ? h : 'opportunities';
+  }
+  function render(keepScroll) {
+    var view = currentView();
+    $('head').innerHTML = headHTML(view);
+    $('tabs').innerHTML = tabsHTML(view);
+    var v = $('view');
+    if (view.indexOf('opp-') === 0) { v.innerHTML = detailHTML(find(view.slice(4))); }
+    else if (view === 'in-progress') { v.innerHTML = progressHTML(); }
+    else if (view === 'matching') { v.innerHTML = matchingHTML(); }
+    else if (view === 'how-it-works') { v.innerHTML = howHTML(); }
+    else { v.innerHTML = opportunitiesHTML(); }
+    if (!keepScroll) { window.scrollTo(0, 0); }
+  }
+  function refreshList() {
+    var list = $('list');
+    if (list) { list.innerHTML = listHTML(); }
+    $('tabs').innerHTML = tabsHTML(currentView());
+  }
+  function setStatus(id, st) { state.status[id] = st; persist(); }
+  function closeMenus(except) {
+    if (except !== 'account') { $('account-menu').hidden = true; document.querySelector('[data-act="account"]').setAttribute('aria-expanded', 'false'); }
+    if (except !== 'folder') { $('dir-folder').classList.remove('is-open'); document.querySelector('[data-act="folder"]').setAttribute('aria-expanded', 'false'); }
+  }
+
+  /* ------------------------------------------------------------------ events */
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest('[data-act]');
+    if (!el) { closeMenus(); return; }
+    var act = el.getAttribute('data-act'), id = el.getAttribute('data-id'), o = id ? find(id) : null, prev;
+    if (act !== 'account' && act !== 'folder') { closeMenus(); }
+    switch (act) {
+      case 'close-announce': $('announce').hidden = true; break;
+      case 'menu':
+        var open = $('site-header').classList.toggle('is-open');
+        el.setAttribute('aria-expanded', String(open));
+        break;
+      case 'folder':
+        closeMenus('folder');
+        el.setAttribute('aria-expanded', String($('dir-folder').classList.toggle('is-open')));
+        break;
+      case 'account':
+        closeMenus('account');
+        var menu = $('account-menu');
+        menu.hidden = !menu.hidden;
+        el.setAttribute('aria-expanded', String(!menu.hidden));
+        break;
+      case 'signout': toast('Sign-out is switched off in this prototype.'); break;
+      case 'share-lead': toast('In the live version you paste the link to a LinkedIn post here. Nothing is sent from this prototype.'); break;
+      case 'reset':
+        state = defaults(); filters = { type: 'all', area: 'all', sort: 'match', q: '' }; persist();
+        $('announce').hidden = false;
+        if (location.hash && location.hash !== '#opportunities') { location.hash = '#opportunities'; } else { render(); }
+        toast('Demo reset.');
+        break;
+      case 'save':
+        setStatus(id, 'saved'); refreshList();
+        toast('Saved. Find it under In progress.', function () { setStatus(id, 'new'); refreshList(); });
+        break;
+      case 'dismiss-open':
+        var box = $('reasons-' + id);
+        box.hidden = !box.hidden;
+        el.setAttribute('aria-expanded', String(!box.hidden));
+        break;
+      case 'dismiss':
+        prev = statusOf(id);
+        state.reason[id] = el.getAttribute('data-reason'); setStatus(id, 'dismissed'); refreshList();
+        toast('Hidden. We will show you fewer like it.', function () { setStatus(id, prev); refreshList(); });
+        break;
+      case 'restore':
+        OPPS.forEach(function (x) { if (statusOf(x.id) === 'dismissed') { state.status[x.id] = 'new'; } });
+        persist(); refreshList();
+        break;
+      case 'clear-filters':
+        filters = { type: 'all', area: 'all', sort: 'match', q: '' }; render(true);
+        break;
+      case 'stage':
+        var stage = el.getAttribute('data-stage');
+        setStatus(id, statusOf(id) === stage ? 'new' : stage);
+        render(true);
+        toast(statusOf(id) === 'new' ? 'Removed from tracking.' : 'Marked as ' + stageLabel(stage).toLowerCase() + '.');
+        break;
+      case 'feedback':
+        state.feedback[id] = el.getAttribute('data-v'); persist(); render(true);
+        toast('Thanks. That helps us tune your matches.');
+        break;
+      case 'copy':
+        var ta = $('draft-' + id), text = ta.value;
+        var done = function () {
+          if (statusOf(id) === 'new' || statusOf(id) === 'saved') {
+            toast('Message copied. Mark this as contacted once you have sent it.');
+          } else { toast('Message copied.'); }
+        };
+        var manual = function () { ta.focus(); ta.select(); toast('Select the message and copy it with Ctrl or Cmd + C.'); };
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, manual); } else { manual(); }
+        } catch (e) { manual(); }
+        break;
+      case 'reset-draft':
+        delete state.drafts[id]; persist(); $('draft-' + id).value = o.draft; toast('Draft restored.');
+        break;
+      case 'pref':
+        var group = el.getAttribute('data-group'), val = el.getAttribute('data-v'), arr = state.prefs[group], i = arr.indexOf(val);
+        if (i > -1) { arr.splice(i, 1); } else { arr.push(val); }
+        el.setAttribute('aria-pressed', String(i < 0));
+        persist();
+        $('tabs').innerHTML = tabsHTML(currentView());
+        break;
+      case 'undo':
+        if (toastUndo) { toastUndo(); toastUndo = null; }
+        $('toast').hidden = true;
+        break;
+    }
+  });
+
+  document.addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (t.matches('[data-filter="q"]')) { filters.q = t.value; refreshList(); }
+    if (t.matches('[data-draft]')) { state.drafts[t.getAttribute('data-draft')] = t.value; persist(); }
+  });
+  document.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (t.matches('select[data-filter]')) { filters[t.getAttribute('data-filter')] = t.value; refreshList(); }
+    if (t.matches('[data-move]')) { setStatus(t.getAttribute('data-move'), t.value); render(true); }
+    if (t.matches('[data-value]')) { state.value[t.getAttribute('data-value')] = t.value; persist(); toast('Thanks. Recorded for the council’s impact report only.'); }
+    if (t.closest('#prefs')) { readPrefs(); }
+  });
+  /* the matching form applies as you go; the button confirms it */
+  function readPrefs() {
+    var form = $('prefs'), p = state.prefs;
+    if (!form) { return; }
+    p.types = Array.prototype.map.call(form.querySelectorAll('[data-type]:checked'), function (c) { return c.getAttribute('data-type'); });
+    var al = form.querySelector('[name="alerts"]:checked');
+    p.alerts = al ? al.value : 'off';
+    p.exclude = $('exclude').value.trim();
+    persist();
+    $('tabs').innerHTML = tabsHTML(currentView());
+  }
+  document.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (ev.target.id !== 'prefs') { return; }
+    readPrefs();
+    toast('Matching profile saved.');
+  });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { closeMenus(); } });
+  window.addEventListener('hashchange', function () { closeMenus(); $('site-header').classList.remove('is-open'); render(); });
+
+  render(true);
+})();
+</script>
+</body>
+</html>
